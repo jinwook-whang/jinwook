@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고교 과목별 성적 및 등급 계산 시뮬레이터</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    input {
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+
+    .btn-add {
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 0.6rem 1.2rem;
+      align-self: flex-end;
+      height: 42px;
+    }
+
+    .btn-add:hover {
+      background-color: #1d4ed8;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f8fafc;
+      font-size: 0.85rem;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    td {
+      font-size: 0.95rem;
+    }
+
+    .btn-delete {
+      background-color: #ef4444;
+      color: white;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-delete:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-calc {
+      width: 100%;
+      background-color: #0f172a;
+      color: white;
+      padding: 0.8rem;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-calc:hover {
+      background-color: #1e293b;
+    }
+
+    .result-card {
+      background-color: #f1f5f9;
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .result-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .result-value.highlight {
+      font-size: 2rem;
+      color: #2563eb;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      padding: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-add {
+        align-self: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>고교 과목별 성적 및 등급 계산 시뮬레이터</h1>
+
+    <!-- 입력 폼 -->
+    <div class="form-grid">
+      <div class="input-group">
+        <label for="subjectName">과목명</label>
+        <input type="text" id="subjectName" placeholder="예: 수학 I">
+      </div>
+      <div class="input-group">
+        <label for="units">이수 단위수</label>
+        <input type="number" id="units" min="1" max="10" value="3">
+      </div>
+      <div class="input-group">
+        <label for="score">원점수 (0~100)</label>
+        <input type="number" id="score" min="0" max="100" value="80">
+      </div>
+      <button class="btn-add" onclick="addSubject()">과목 추가</button>
+    </div>
+
+    <!-- 목록 표 -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>과목명</th>
+            <th>단위수</th>
+            <th>원점수</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="subjectTableBody">
+          <!-- 과목이 여기에 dynamic하게 추가됨 -->
+        </tbody>
+      </table>
+    </div>
+
+    <button class="btn-calc" onclick="calculateGrade()">전체 성적 계산</button>
+
+    <!-- 결과 영역 -->
+    <div class="result-card">
+      <div class="result-item">
+        <span class="result-label">총 이수 단위</span>
+        <span class="result-value" id="totalUnits">0단위</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">가중 평균 점수</span>
+        <span class="result-value highlight" id="weightedAvg">0.00점</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">성취도 등급</span>
+        <span class="result-value" id="standardGrade">-</span>
+      </div>
+      <div class="result-item">
+        <span class="result-label">예상 석차등급</span>
+        <span class="result-value" id="rankGrade">-</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 과목 데이터 저장 배열
+    let subjects = [
+      { name: '국어', units: 4, score: 88 },
+      { name: '수학', units: 4, score: 92 },
+      { name: '영어', units: 3, score: 78 }
+    ];
+
+    // 초기 화면 렌더링
+    renderTable();
+
+    // 과목 추가 함수
+    function addSubject() {
+      const nameInput = document.getElementById('subjectName');
+      const unitsInput = document.getElementById('units');
+      const scoreInput = document.getElementById('score');
+
+      const name = nameInput.value.trim();
+      const units = parseInt(unitsInput.value);
+      const score = parseFloat(scoreInput.value);
+
+      if (!name) {
+        alert('과목명을 입력해 주세요.');
+        return;
+      }
+      if (isNaN(units) || units < 1) {
+        alert('올바른 단위수를 입력해 주세요 (1 이상).');
+        return;
+      }
+      if (isNaN(score) || score < 0 || score > 100) {
+        alert('원점수는 0~100점 사이로 입력해 주세요.');
+        return;
+      }
+
+      subjects.push({ name, units, score });
+
+      // 입력 필드 초기화
+      nameInput.value = '';
+      unitsInput.value = '3';
+      scoreInput.value = '80';
+
+      renderTable();
+    }
+
+    // 과목 삭제 함수
+    function deleteSubject(index) {
+      subjects.splice(index, 1);
+      renderTable();
+    }
+
+    // 표 렌더링 함수
+    function renderTable() {
+      const tbody = document.getElementById('subjectTableBody');
+      tbody.innerHTML = '';
+
+      if (subjects.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">추가된 과목이 없습니다.</td></tr>`;
+        return;
+      }
+
+      subjects.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(item.name)}</td>
+          <td>${item.units}</td>
+          <td>${item.score}점</td>
+          <td><button class="btn-delete" onclick="deleteSubject(${index})">삭제</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 전체 성적 계산 함수
+    function calculateGrade() {
+      if (subjects.length === 0) {
+        alert('계산할 과목을 먼저 추가해 주세요.');
+        return;
+      }
+
+      let totalUnits = 0;
+      let weightedSum = 0;
+
+      subjects.forEach(s => {
+        totalUnits += s.units;
+        weightedSum += (s.score * s.units);
+      });
+
+      const avgScore = weightedSum / totalUnits;
+
+      // 성취도 등급 (A ~ F)
+      let standardGrade = 'F';
+      if (avgScore >= 90) standardGrade = 'A';
+      else if (avgScore >= 80) standardGrade = 'B';
+      else if (avgScore >= 70) standardGrade = 'C';
+      else if (avgScore >= 60) standardGrade = 'D';
+
+      // 예상 석차등급 (9등급제 추정)
+      let rankGrade = '9등급';
+      if (avgScore >= 96) rankGrade = '1등급';
+      else if (avgScore >= 89) rankGrade = '2등급';
+      else if (avgScore >= 77) rankGrade = '3등급';
+      else if (avgScore >= 60) rankGrade = '4등급';
+      else if (avgScore >= 40) rankGrade = '5등급';
+      else if (avgScore >= 23) rankGrade = '6등급';
+      else if (avgScore >= 11) rankGrade = '7등급';
+      else if (avgScore >= 4) rankGrade = '8등급';
+
+      // 결과 화면에 출력
+      document.getElementById('totalUnits').innerText = `${totalUnits}단위`;
+      document.getElementById('weightedAvg').innerText = `${avgScore.toFixed(2)}점`;
+      document.getElementById('standardGrade').innerText = standardGrade;
+      document.getElementById('rankGrade').innerText = rankGrade;
+    }
+
+    // XSS 방지용 간단 HTML 이스케이프
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
